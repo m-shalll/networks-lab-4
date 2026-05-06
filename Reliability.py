@@ -17,8 +17,7 @@ class ReliableUDP:
         self.seq  = 0          # our current sequence number
         self.ack  = 0          # next expected sequence from peer
         
-    #  Fault injection helpers (call these to test your implementation)   
-    
+    #  Fault injection helpers  
     def set_loss_prob(self, p):
         global LOSS_PROB
         LOSS_PROB = p
@@ -28,7 +27,7 @@ class ReliableUDP:
         CORRUPT_PROB = p
 
     def _maybe_corrupt(self, raw):
-        """Flip a byte to simulate corruption."""
+        # Flip a byte to simulate corruption.
         if CORRUPT_PROB > 0 and random.random() < CORRUPT_PROB:
             ba = bytearray(raw)
             idx = random.randint(0, len(ba) - 1)
@@ -38,7 +37,7 @@ class ReliableUDP:
         return raw
 
     def _send_raw(self, pkt, addr):
-        """Pack and send, applying simulated loss/corruption."""
+        # Pack and send, applying simulated loss/corruption.
         raw = pkt.pack()
         raw = self._maybe_corrupt(raw)
         if LOSS_PROB > 0 and random.random() < LOSS_PROB:
@@ -48,7 +47,7 @@ class ReliableUDP:
         print(f"  --> SENT     {pkt} to {addr}")
 
     def _recv_raw(self):
-        """Receive one datagram, unpack, validate checksum."""
+        # Receive one datagram, unpack, validate checksum
         raw, addr = self.sock.recvfrom(65535)
         pkt = Packet.unpack(raw)
         print(f"  <-- RECEIVED {pkt} from {addr}")
@@ -58,9 +57,8 @@ class ReliableUDP:
         return pkt, addr
         
     #  3-Way Handshake                                                    
-    
     def connect(self, server_host, server_port):
-        """Client side: send SYN, wait for SYNACK, send ACK."""
+        # Client side: send SYN, wait for SYNACK, send ACK
         self.peer = (server_host, server_port)
         self.seq  = random.randint(0, 1000)
 
@@ -83,7 +81,7 @@ class ReliableUDP:
         raise ConnectionError("Could not connect: max retries exceeded")
 
     def accept(self):
-        """Server side: wait for SYN, send SYNACK, wait for ACK."""
+        # Server side: wait for SYN, send SYNACK, wait for ACK
         print("[HANDSHAKE] Waiting for SYN...")
         while True:
             try:
@@ -110,7 +108,7 @@ class ReliableUDP:
     #  Stop-and-Wait Send                                                 
     
     def send(self, data):
-        """Send data reliably using stop-and-wait."""
+        # Send data reliably using stop-and-wait.
         if isinstance(data, str):
             data = data.encode()
 

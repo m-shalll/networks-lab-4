@@ -5,7 +5,7 @@ from Reliability import ReliableUDP
 WWW_ROOT = "./www"  # put your files here
 
 def parse_http_request(raw_data):
-    """Parse raw bytes into method, path, headers, body."""
+    # Parse raw bytes into method, path, headers, body.
     text = raw_data.decode(errors='replace')
     # Split headers from body
     if '\r\n\r\n' in text:
@@ -27,7 +27,7 @@ def parse_http_request(raw_data):
     return method, path, headers, body
 
 def build_http_response(status_code, status_text, body, content_type='text/html'):
-    """Build a minimal HTTP/1.0 response."""
+    # Build a minimal HTTP/1.0 response.
     if isinstance(body, str):
         body = body.encode()
     response  = f"HTTP/1.0 {status_code} {status_text}\r\n"
@@ -38,7 +38,7 @@ def build_http_response(status_code, status_text, body, content_type='text/html'
     return response.encode() + body
 
 def handle_get(path):
-    """Serve a file from WWW_ROOT."""
+    # Serve a file from WWW_ROOT.
     if path == '/':
         path = '/index.html'
     file_path = os.path.join(WWW_ROOT, path.lstrip('/'))
@@ -61,7 +61,7 @@ def handle_get(path):
         return build_http_response(404, 'Not Found', body)
 
 def handle_post(path, body):
-    """Echo back what was posted (extend as needed)."""
+    # Echo back what was posted (extend as needed).
     response_body = f"<h1>POST received</h1><pre>{body}</pre>"
     return build_http_response(200, 'OK', response_body)
 
